@@ -1,0 +1,629 @@
+% Which noise hurts a small quantum reservoir more?
+% Build: latexmk -pdf main.tex   (or upload this folder to Overleaf and press Recompile)
+\documentclass[aps,pra,twocolumn,superscriptaddress,longbibliography,nofootinbib]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\graphicspath{{figures/}}
+
+\newcommand{\NRMSE}{\mathrm{NRMSE}}
+\newcommand{\Rcv}{R^2_{\mathrm{cv}}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\mean}[1]{\langle #1\rangle}
+
+\begin{document}
+
+\title{Which noise hurts a small quantum reservoir more?\\
+Dephasing versus amplitude damping in a four-qubit pilot study}
+
+\author{Sughra Azim}
+\affiliation{School of Physics and Astronomy, University of Edinburgh, Edinburgh, United Kingdom}
+\thanks{Undergraduate student. This work was carried out independently. It is not a University project and has
+not been reviewed or endorsed by the University.}
+
+\date{26 December 2026}
+
+\begin{abstract}
+Quantum reservoir computing uses the natural dynamics of a quantum system to process a signal, so that only a
+simple readout has to be trained. Real devices are noisy, and published results differ on which kinds of noise
+help or harm. We simulate 576 four-qubit transverse-field Ising reservoirs, with finite measurement statistics,
+under pure dephasing and amplitude damping matched to give equal single-qubit coherence decay. In matched pairs that differ only
+in the type of noise, dephasing gives the lower error on the NARMA-10 task in 86\% of 217 pairs (95\% interval
+80\% to 90\%). The two are indistinguishable at the weakest noise, while at strong noise dephasing is better in 98\% of
+129 pairs. Reservoirs with amplitude damping also keep less memory of past inputs. We then test whether the
+quantum mutual information of the reservoir state predicts performance beyond the reservoir settings, entanglement
+negativity and coherence. It does not: the cross-validated $R^2$ changes by $-0.003$ (96.7\% interval $-0.011$ to
+$+0.009$). None of the 498 reservoirs that pass a fading-memory check beats an echo state network with the same
+number of outputs, tuned for each task.
+The noise comparison was first noticed in these data and is therefore exploratory.%CONFIRM-ABSTRACT
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Many problems in science and engineering involve predicting a time series. A model for such a task must remember
+past inputs and combine them in a nonlinear way. Reservoir computing does this by feeding the input into a fixed
+dynamical system and training only a linear readout of the system's state~\cite{jaeger2001,maass2002,lukosevicius2009}.
+Because the system itself is never trained, it does not have to be a simulated network. Many physical systems can
+serve, provided that they respond nonlinearly and gradually forget old inputs~\cite{tanaka2019,nakajima2020}.
+
+A quantum system is an attractive candidate. The state of $N$ qubits lives in a space of dimension $2^N$, and its
+dynamics can create correlations that no classical system has~\cite{fujii2017,mujal2021}. Quantum reservoir computing
+needs no training of the quantum dynamics, and it can make use of some dissipation~\cite{fujii2017,sannia2024}. Both
+features suit today's noisy devices~\cite{preskill2018,bharti2022}. Since the proposal of Fujii and
+Nakajima~\cite{fujii2017}, quantum reservoirs have been studied in spin networks~\cite{martinezpena2021,martinezpena2023},
+oscillators~\cite{kalfus2022,dudas2023} and superconducting processors~\cite{kubota2023,suzuki2022}.
+
+Three questions remain open. The first is which kinds of noise do harm. Some studies find that amplitude damping
+helps, and that dephasing should be corrected~\cite{domingo2023,monzani2024}; others find that dephasing can be
+useful~\cite{song2026,petropoulos2026}. The second is which property of the quantum state, if any, tells us in advance
+how well a reservoir will compute. Entanglement, coherence and other correlations have all been linked to
+performance~\cite{gotting2023,kora2024,askari2025,palacios2024}. The third is whether small quantum reservoirs beat
+classical ones at all. Claims of an advantage~\cite{kalfus2022,dudas2023,xia2023} depend on how carefully the classical
+model was tuned, and two such advantages disappeared once the classical model received the same
+care~\cite{pandey2026}.
+
+This paper reports a pilot study of all three questions for four-qubit reservoirs. It was designed around the second
+and third. The first arose during the analysis and gave the clearest result. The contributions are:
+\begin{enumerate}
+\item a comparison of dephasing and amplitude damping in matched pairs of reservoirs that share the same Hamiltonian
+and inputs and lose single-qubit coherence at the same rate;
+\item a test of whether quantum mutual information (QMI) adds predictive value beyond negativity and coherence, using
+a decision rule that can also conclude that it does not;
+\item a comparison with an echo state network that has the same number of outputs and is tuned for each task, with
+finite measurement statistics in every quantum result.
+\end{enumerate}
+
+Section~\ref{sec:background} reviews related work, Sec.~\ref{sec:questions} states the questions, and
+Sec.~\ref{sec:methods} describes the methods. Results are in Sec.~\ref{sec:results} and are discussed in
+Sec.~\ref{sec:discussion}. The appendices give the validation checks, the earlier version of the pilot, and further
+statistical results.
+
+%======================================================================
+\section{Background}\label{sec:background}
+%======================================================================
+
+\subsection{Reservoir computing and memory}
+
+A reservoir must have \emph{fading memory}: its state should depend on recent inputs and forget its starting
+point. This requirement is known as the echo state property~\cite{jaeger2001,schrauwen2007}. Information processing
+capacity measures how well a reservoir can reproduce chosen functions of past inputs, and its total is limited by the
+number of independent outputs~\cite{dambre2012}. The part that is linear in the inputs is the \emph{linear memory
+capacity}. NARMA tasks are common benchmarks because they need both memory and nonlinearity~\cite{atiya2000}.
+
+\subsection{Quantum reservoirs}
+
+In the model of Fujii and Nakajima, one qubit of an interacting network is reset at each step to a state that encodes
+the input, the network evolves, and local observables are read out~\cite{fujii2017}. Evolution of a closed quantum
+system is reversible, so it cannot forget. In this model the reset supplies the forgetting. Continuous local losses can
+play the same role and can improve performance~\cite{sannia2024}. The dynamical regime of the network also
+matters~\cite{martinezpena2021}, as does the choice of measured observables~\cite{martinezpena2023}. A recent survey
+stresses that a large state space alone does not guarantee useful computation~\cite{tariq2026}. Other designs include
+feedback of measurement results~\cite{kobayashi2024} and weak measurements~\cite{mujal2023}.
+
+\subsection{Quantum properties and performance}
+
+G\"otting \emph{et al.} linked entanglement to short-term memory~\cite{gotting2023}. Kora \emph{et al.} found that the
+benefit of entanglement depends on how fast the input varies: quickly varying signals gain from it, while slow
+signals are better served by a reservoir without entanglement~\cite{kora2024}. In a network with two inputs, memory
+was greatest at small couplings and average entanglement at larger ones~\cite{askari2025}. Palacios \emph{et al.}
+found that performance rises monotonically with coherence in a transverse-field Ising reservoir~\cite{palacios2024}.
+They also studied mutual information, which measures total correlation, both classical and
+quantum~\cite{modi2010,giorgi2018}. Further proposed explanations include quantum magic~\cite{xia2026},
+non-Markovian dynamics~\cite{sannia2026}, Krylov observability~\cite{cindrak2025} and a balance between memory and
+nonlinearity~\cite{cindrak2026}.
+
+\subsection{Noise}
+
+Domingo \emph{et al.} found that amplitude damping can improve a quantum reservoir, while depolarising and phase
+damping noise should be corrected first~\cite{domingo2023}. Monzani \emph{et al.} found that amplitude damping greatly
+improves short-term memory in a gate-based reservoir, because it provides fading memory and richer
+dynamics~\cite{monzani2024}, and Ricci \emph{et al.} proposed adding damping on purpose~\cite{ricci2026}. The natural
+noise of superconducting processors has also been used as a resource~\cite{suzuki2022,kubota2023}. In coupled
+oscillators, dissipation changes the way in which information is encoded~\cite{cheamsawat2025}.
+
+Dephasing can also be useful. Song \emph{et al.} showed that, with a suitable input encoding, pure dephasing is enough
+to give fading memory without amplitude damping~\cite{song2026}. Petropoulos and Blokhina studied a six-qubit spin chain
+and found that most of the noisy configurations they tested predicted NARMA-type signals better than a reference
+without relaxation or dephasing~\cite{petropoulos2026}. The effect of a noise type therefore seems to depend on the
+design of the reservoir and on the task.
+
+\subsection{Measurement statistics and fair comparison}
+
+A real reservoir is read out with a finite number of measurements, called shots. This limits what can be
+learned from it~\cite{hu2023,khan2021,polloreno2025} and can change conclusions about noise and
+quantumness~\cite{palacios2024,kora2025}. Claims of quantum advantage also depend on the classical model used for
+comparison. Pandey tuned classical models as carefully as the quantum ones, for up to eleven qubits, and found that two
+commonly cited advantages disappeared~\cite{pandey2026}. We follow both lessons: all quantum results include shot
+noise, and the classical network is tuned for each task.
+
+%======================================================================
+\section{Questions}\label{sec:questions}
+%======================================================================
+
+\textbf{Noise type (exploratory).} When two reservoirs differ only in the type of noise, and both types remove
+single-qubit coherence at the same rate, which has the lower error? This question came from looking at the pilot data.
+
+\textbf{H1a: added value of QMI.} Does adding QMI to a model that already contains the reservoir settings, negativity
+and coherence improve its prediction of performance?
+
+\textbf{H1b: channel dependence.} Is the relation between QMI and performance different for the two types of noise?
+
+\textbf{H1c: transfer.} Does a model fitted in one setting still work for the other type of noise, or for another task?
+
+The rules for H1a, H1b and H1c were specified in the study design before this analysis, but they were not
+registered with an outside service. The pilot is smaller than the planned full study, so its answers are preliminary.
+
+%======================================================================
+\section{Methods}\label{sec:methods}
+%======================================================================
+
+\subsection{Reservoir}
+
+The reservoir is a network of $N=4$ qubits in which every pair is coupled~\cite{fujii2017,martinezpena2021,palacios2024}:
+\begin{equation}
+H=\sum_{i<j}J_{ij}\,\sigma^x_i\sigma^x_j+\frac12\sum_{i=1}^{N}(h+D_i)\,\sigma^z_i ,
+\label{eq:H}
+\end{equation}
+with random couplings $J_{ij}$ drawn uniformly from $[-J_s/2,J_s/2]$ and random fields $D_i$ drawn uniformly from
+$[-W,W]$. Energies are in units of $J_s=1$ and times in units of $1/J_s$, with $\hbar=1$. The field $h$ and the disorder
+$W$ control the dynamics.
+
+At step $k$ an input $s_k\in[0,1]$ is written into qubit~1, which is reset to the state
+\begin{equation}
+\ket{\psi_s}=\sqrt{1-s}\,\ket0+\sqrt{s}\,\ket1 ,
+\end{equation}
+so that the reservoir state $\rho$ changes as
+\begin{equation}
+\rho_k=\mathcal E_{\Delta t}\!\left(\ket{\psi_{s_k}}\bra{\psi_{s_k}}\otimes \mathrm{Tr}_1\,\rho_{k-1}\right).
+\label{eq:reset}
+\end{equation}
+Here $\mathcal E_{\Delta t}$ is the noisy evolution of Sec.~\ref{sec:noise} for one input period $\Delta t=10$.
+
+\subsection{Noise}\label{sec:noise}
+
+Noise acts on every qubit separately through the Lindblad master equation~\cite{nielsen2010}
+\begin{equation}
+\dot\rho=-i[H,\rho]+\sum_{i=1}^{N}\Big(L_i\rho L_i^\dagger-\tfrac12\{L_i^\dagger L_i,\rho\}\Big).
+\end{equation}
+The two types of noise are
+\begin{align}
+\text{dephasing:} &\quad L_i=\tfrac{\sqrt\gamma}{2}\,\sigma^z_i ,\\
+\text{amplitude damping:} &\quad L_i=\sqrt\gamma\,\sigma^-_i,\quad \sigma^-=\ket0\bra1 .
+\end{align}
+Dephasing scrambles the quantum phase. Amplitude damping makes a qubit lose energy and fall towards $\ket0$.
+With these definitions both reduce the coherence of a single qubit by the factor $e^{-\gamma t/2}$. They are
+\emph{not} matched in every respect: amplitude damping also changes the populations of $\ket0$ and $\ket1$, at rate
+$\gamma$, while dephasing on its own does not.
+
+The state is stored as a full density matrix. For $N=4$ each time step applies the exact solution of the master
+equation, so there is no error from an approximate integrator.
+
+\subsection{Readout and shot noise}
+
+In each input period the expectation values $\mean{\sigma^z_i}$ and $\mean{\sigma^z_i\sigma^z_j}$ are recorded at 10
+equally spaced times. This gives $D=10\times(4+6)=100$ features per step. Finite measurement is simulated by
+drawing the measured frequencies from the Gaussian limit of the multinomial distribution, so that each observable $O$
+has variance $(1-\mean{O}^2)/n_{\mathrm{shots}}$ and errors of different observables are correlated as they would be
+in an experiment. The main results use $n_{\mathrm{shots}}=10^6$; $10^5$ and $10^4$ are used as checks. The effect of
+measurement on the quantum state is not modelled. This corresponds to repeating the experiment for each
+readout time~\cite{mujal2023}.
+
+\subsection{Tasks}\label{sec:tasks}
+
+The main task is NARMA-10~\cite{atiya2000}. With inputs $u_k$ drawn uniformly from $[0,0.5]$, the target is
+\begin{equation}
+y_{k+1}=0.3y_k+0.05y_k\sum_{i=0}^{9}y_{k-i}+1.5u_{k-9}u_k+0.1 .
+\end{equation}
+The reservoir receives $s_k=2u_k$. There are three secondary tasks. NARMA-5 replaces the ten-step sum and delay by
+five steps. NARMA-20 uses twenty steps and a bounded form~\cite{rodan2011}. The Mackey--Glass
+task~\cite{mackey1977} is to predict a chaotic series with delay 17, 17 steps ahead.
+
+Each run has 2,000 steps of washout, which let the reservoir forget its starting state, then 2,000 steps for training,
+500 for validation and 1,000 for testing. Every reservoir and the classical network use the same five input sequences.
+
+\subsection{Training and classical comparison}\label{sec:esn}
+
+All readouts are ridge regressions. The penalty is chosen on the validation data and the error is measured on the test
+data:
+\begin{equation}
+\NRMSE=\sqrt{\frac{\mean{(y_k-\hat y_k)^2}}{\mathrm{Var}(y)}} .
+\end{equation}
+An error of 0 is perfect, and 1 is no better than always predicting the average.
+
+The classical model is a leaky echo state network~\cite{jaeger2001,lukosevicius2009} with 100 nodes, equal to the
+number of quantum features. Its leak rate, spectral radius, input scaling and bias scaling are tuned with
+Optuna~\cite{akiba2019}, using 100 trials for each task, and the chosen network is tested with ten new sets of random
+weights. Its outputs contain no measurement noise. The quantum reservoirs come from a fixed grid and only their readout
+is trained. Two simpler references are an untuned echo state network and a regression on the last ten inputs and their
+products.
+
+The performance gap is
+\begin{equation}
+\Delta=\NRMSE_{\mathrm{classical}}-\NRMSE_{\mathrm{quantum}},
+\end{equation}
+so $\Delta>0$ would mean that the quantum reservoir is better. At a single size the classical error is a constant, so
+predicting $\Delta$ is the same as predicting the quantum reservoir's error.
+
+\subsection{Properties of the quantum state}
+
+The following quantities are computed from the reservoir state alone, without using the task targets, and are averaged
+over 200 input steps:
+\begin{itemize}
+\item \emph{Negativity}~\cite{vidal2002}, a measure of entanglement, averaged over all ways of splitting the qubits
+into two groups.
+\item \emph{$\ell_1$ coherence}~\cite{streltsov2017}, the sum of the absolute values of the off-diagonal elements of
+$\rho$, divided by $2^N-1$.
+\item \emph{QMI per qubit}~\cite{modi2010,palacios2024}, defined with the von Neumann entropy $S$ in bits as
+\begin{equation}
+T=\frac1N\Big[\sum_i S(\rho_i)-S(\rho)\Big].
+\end{equation}
+The average QMI of pairs of qubits is a secondary version.
+\end{itemize}
+
+\subsection{Design and memory check}\label{sec:design}
+
+The grid has 2 types of noise, 8 noise strengths $\gamma$ spaced evenly on a logarithmic scale from $10^{-3}$ to 1, 3
+fields ($h=0.1$, 1, 10) and 3 disorder strengths ($W=0.1$, 5, 20). A combination of $\gamma$, $h$ and $W$ is called a
+\emph{site}. Each of the 72 sites has 4 random Hamiltonians, used with both types of noise. This gives 576 reservoirs in 288
+matched pairs.
+
+A reservoir passes the memory check if two random starting states, driven by the same washout inputs, end within trace
+distance $10^{-6}$ of each other. Reservoirs that fail are excluded. A pair is \emph{complete} if both members pass.
+
+Each $(h,W)$ point is labelled ergodic, localised or other from the spacing of the energy levels of larger
+Hamiltonians ($N=10$)~\cite{oganesyan2007,atas2013}; see Appendix~\ref{app:validation}.
+
+\subsection{Statistics}\label{sec:stats}
+
+\textbf{Noise type.} For each complete pair we take the error with amplitude damping minus the error with dephasing. We
+report the share of pairs in which dephasing has the lower error and the median difference. Reservoirs at the same site
+are related, so 95\% intervals come from 2,000 bootstrap resamples of whole sites.
+
+\textbf{H1a.} Two linear models of $\Delta$ are compared. The first contains negativity, coherence and controls:
+$\log_{10}\gamma$, $\log_{10}h$, $\log_{10}W$, the level-spacing ratio and the type of noise. The second adds QMI. The
+score is $\Rcv$, the share of variance predicted by five-fold cross-validation, in which all reservoirs from one site stay
+in the same fold; it is averaged over 10 repeats. QMI is \emph{supported} if the 98.3\% interval of the gain lies above
+zero and the gain is at least 0.02. It is \emph{redundant} if the 96.7\% interval lies within $\pm0.02$. Otherwise the
+result is \emph{inconclusive}. The intervals are wider than 95\% because three hypotheses are tested, each at
+$\alpha=0.05/3$.
+
+\textbf{H1b.} The planned model adds an interaction between the type of noise and QMI. Only sites where at least 80\% of the
+reservoirs pass the memory check for both types are used (44 sites, 352 reservoirs). Errors are clustered by site.
+
+\textbf{H1c.} A model fitted in one setting is applied to another, after allowing for a new intercept and scale. The transfer
+ratio is the share of variance explained in the new setting divided by $\Rcv$ in the original one. A transfer passes if
+the lower 98.3\% limit is at least 0.70.
+
+%======================================================================
+\section{Results}\label{sec:results}
+%======================================================================
+
+Of the 576 reservoirs, 78 fail the memory check: 70 with dephasing and 8 with amplitude damping. The remaining 498 are
+analysed, and 217 of the 288 pairs are complete.
+
+\subsection{Dephasing does less harm than amplitude damping}\label{sec:noise-result}
+
+\begin{figure*}
+\includegraphics[width=0.92\textwidth]{pilot2_noise.pdf}
+\caption{NARMA-10 error for matched pairs in which both reservoirs pass the memory check. Left: median error for each
+type of noise, with bands covering the middle half of the reservoirs; the dashed line is the tuned classical network.
+Right: share of pairs in which dephasing has the lower error, with 95\% intervals from resampling sites.}
+\label{fig:noise}
+\end{figure*}
+
+Figure~\ref{fig:noise} and Table~\ref{tab:gamma} show the main result. Over all noise strengths, dephasing has the lower
+NARMA-10 error in 86\% of the 217 pairs (95\% interval 80\% to 90\%), with a median difference of 0.050 (0.031 to
+0.082). At the two weakest noise strengths the interval includes 50\%, so no difference is shown there. For
+$\gamma\geq0.05$ dephasing is better in 98\% of 129 pairs (96\% to 100\%), and the median difference is 0.142 (0.060 to
+0.165).
+
+\begin{table*}
+\caption{Matched pairs at each noise strength (NARMA-10, $10^6$ shots, complete pairs only). Differences are the error with
+amplitude damping minus the error with dephasing. Memory is the median linear memory capacity. Where every pair agrees,
+resampling cannot give an interval wider than a single value.}
+\label{tab:gamma}
+\begin{ruledtabular}
+\begin{tabular}{lccccccc}
+ & & \multicolumn{2}{c}{Median error} & Dephasing better & Median & \multicolumn{2}{c}{Median memory}\\
+$\gamma$ & Pairs & Dephasing & Damping & (95\% interval) & difference & Dephasing & Damping\\
+\colrule
+0.0010 & 20 & 0.635 & 0.624 & 55\% (33--71) & 0.000 & 7.84 & 7.83\\
+0.0027 & 22 & 0.625 & 0.606 & 55\% (28--77) & 0.005 & 7.95 & 8.55\\
+0.0072 & 23 & 0.596 & 0.620 & 74\% (61--85) & 0.034 & 8.02 & 7.93\\
+0.019 & 23 & 0.626 & 0.688 & 83\% (65--96) & 0.054 & 7.61 & 7.01\\
+0.052 & 27 & 0.667 & 0.810 & 100\% & 0.143 & 5.94 & 4.80\\
+0.14 & 31 & 0.678 & 0.820 & 100\% & 0.143 & 4.24 & 3.00\\
+0.37 & 35 & 0.720 & 0.834 & 97\% (91--100) & 0.144 & 3.26 & 1.89\\
+1.0 & 36 & 0.781 & 0.864 & 97\% (92--100) & 0.083 & 3.24 & 1.00\\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\begin{table}
+\caption{Checks of the noise comparison. ``Strong'' means $\gamma\geq0.05$ and ``weak'' means $\gamma<0.05$.}
+\label{tab:checks}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+Comparison & Pairs & Dephasing better & Median\\
+ & & (95\% interval) & difference\\
+\colrule
+NARMA-10, all & 217 & 86\% (80--90) & 0.050\\
+NARMA-10, strong & 129 & 98\% (96--100) & 0.142\\
+NARMA-5, all & 217 & 68\% (59--77) & 0.032\\
+NARMA-5, strong & 129 & 91\% (84--98) & 0.156\\
+NARMA-5, weak & 88 & 34\% (23--46) & $-0.008$\\
+NARMA-20, all & 217 & 90\% (85--94) & 0.023\\
+NARMA-20, strong & 129 & 98\% (94--100) & 0.060\\
+NARMA-20, weak & 88 & 78\% (69--87) & 0.007\\
+Mackey--Glass, all & 217 & 72\% (62--81) & 0.090\\
+Mackey--Glass, strong & 129 & 88\% (76--97) & 0.332\\
+Mackey--Glass, weak & 88 & 49\% (36--63) & 0.000\\
+NARMA-10, $10^5$ shots & 217 & 87\% (81--92) & 0.046\\
+NARMA-10, $10^4$ shots & 217 & 86\% (80--91) & 0.053\\
+NARMA-10, failures kept & 288 & 75\% (67--82) & 0.037\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+Table~\ref{tab:checks} gives the checks. The result is almost unchanged with fewer shots. It is weaker but still present
+when reservoirs that fail the memory check are kept. At strong noise the other three tasks agree. At weak noise they do
+not all agree: on NARMA-5 amplitude damping is slightly better, and on Mackey--Glass there is no difference.
+
+\begin{figure*}
+\includegraphics[width=\textwidth]{pilot2_diagnostics.pdf}
+\caption{Properties of the 498 analysed reservoirs against noise strength: medians, with bands covering the middle half.
+With strong dephasing, negativity, coherence and QMI almost vanish, yet more linear memory is kept than with strong
+amplitude damping.}
+\label{fig:diag}
+\end{figure*}
+
+\textbf{Memory.} A possible explanation is that amplitude damping erases useful memory faster. In complete pairs the
+median linear memory capacity is about 7.8 for both types at $\gamma=0.001$, but at $\gamma=1$ it is 3.2 with dephasing and
+1.0 with amplitude damping (Table~\ref{tab:gamma}). Pairs with a larger difference in memory also have a larger difference
+in error (rank correlation $-0.73$). This is a correlation and does not prove the cause.
+
+\textbf{Quantum correlations.} The better-performing reservoirs are not the more quantum ones. At $\gamma=1$ the
+median negativity is 0.000 with dephasing and 0.099 with amplitude damping, and the median coherence is 0.005 and 0.045
+(Fig.~\ref{fig:diag}). Amplitude damping therefore leaves more entanglement and more coherence, but gives larger errors.
+
+\textbf{An advantage of damping.} Amplitude damping makes a reservoir forget its starting state more reliably, with 8 failures
+against 70.
+
+%CONFIRM-SECTION
+
+\subsection{QMI does not improve predictions}\label{sec:h1a}
+
+\begin{table}
+\caption{Gain in $\Rcv$ from adding QMI, for the main test and for variations of it. Intervals are 96.7\%. Rows with
+``pairwise'', ``log-negativity'' and ``purity'' change the measure of QMI, the measure of entanglement and the controls.}
+\label{tab:h1a}
+\begin{ruledtabular}
+\begin{tabular}{lccl}
+Test & $\Rcv$ without & Gain (interval) & Decision\\
+\colrule
+Main test & 0.598 & $-0.003$ ($-0.011$, 0.009) & redundant\\
+Pairwise QMI & 0.598 & $-0.004$ ($-0.019$, 0.005) & redundant\\
+Log-negativity & 0.597 & $-0.003$ ($-0.011$, 0.008) & redundant\\
+Purity added & 0.615 & $-0.004$ ($-0.014$, 0.010) & redundant\\
+$10^5$ shots & 0.585 & $-0.001$ ($-0.010$, 0.016) & redundant\\
+$10^4$ shots & 0.571 & $+0.006$ ($-0.010$, 0.029) & inconclusive\\
+Boosted trees & 0.739 & $+0.006$ ($-0.023$, 0.029) & inconclusive\\
+Damping only & 0.664 & $-0.004$ ($-0.014$, 0.005) & redundant\\
+Dephasing only & 0.556 & $-0.005$ ($-0.036$, 0.011) & inconclusive\\
+Ergodic only & 0.641 & $-0.004$ ($-0.029$, 0.007) & inconclusive\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+A model with only the reservoir settings reaches $\Rcv=0.583$. Adding negativity and coherence gives 0.598, and adding
+QMI as well gives 0.595. The gain from QMI is $-0.003$ (96.7\% interval $-0.011$ to $+0.009$), which lies inside $\pm0.02$.
+By the planned rule QMI is redundant. Table~\ref{tab:h1a} shows that no variation supports QMI, although four are
+inconclusive because their intervals are too wide. The right summary is that this pilot gives no evidence that QMI helps.
+
+One reason is overlap. QMI is strongly related to coherence (rank correlation 0.90) and to negativity (0.84). Another
+is that all three measures together add little to the settings: $+0.012$ (96.7\% interval $-0.024$ to $+0.054$).
+
+\subsection{No quantum reservoir beats the classical network}\label{sec:gap}
+
+\begin{figure}
+\includegraphics[width=\columnwidth]{pilot2_tasks.pdf}
+\caption{Test errors on each task. Bars run from the best quantum reservoir to the 95th percentile of the 498
+analysed.}
+\label{fig:tasks}
+\end{figure}
+
+\begin{table}
+\caption{Test errors ($\NRMSE$) with $10^6$ shots. ``Formula'' is the regression on the last ten inputs and their products.}
+\label{tab:tasks}
+\begin{ruledtabular}
+\begin{tabular}{lccccc}
+ & \multicolumn{2}{c}{Quantum} & \multicolumn{2}{c}{Classical network} & \\
+Task & Best & Median & Tuned & Untuned & Formula\\
+\colrule
+NARMA-5 & 0.208 & 0.564 & 0.026 & 0.169 & 0.037\\
+NARMA-10 & 0.367 & 0.703 & 0.226 & 0.529 & 0.518\\
+NARMA-20 & 0.605 & 0.788 & 0.389 & 0.794 & 0.799\\
+Mackey--Glass & 0.043 & 0.207 & 0.002 & 0.010 & 0.139\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+None of the 498 reservoirs beats the tuned network on any of the four tasks (Fig.~\ref{fig:tasks} and
+Table~\ref{tab:tasks}). For NARMA-10 the 95\% interval for the share that win is 0\% to 0.8\%. This is still true when the
+78 excluded reservoirs are kept. On NARMA-10, 5.2\% of the quantum reservoirs beat the regression formula, which uses no
+reservoir at all.
+
+\subsection{Channel dependence: no answer from this pilot}\label{sec:h1b}
+
+The planned H1b model reports a large interaction between the type of noise and QMI ($+0.33$, standard error 0.06). An
+earlier version of this analysis presented it as a finding. \emph{That claim is withdrawn.} The model assumes that $\gamma$,
+$h$ and $W$ affect both types of noise equally. Section~\ref{sec:noise-result} shows that $\gamma$ does not. Because QMI also
+changes with $\gamma$, the model mistakes a different effect of $\gamma$ for a different effect of QMI.
+
+Two checks show this. When the settings may act differently for each type of noise, the interaction falls to between 0.00
+and $+0.23$, depending on the model, and is no longer clear ($p$ from 0.10 to 0.97). In simulated data with no true
+interaction, the planned model still reports one in at least 99.9\% of 1,000 data sets, where 1.7\% is intended. The
+pilot neither shows nor rules out channel dependence.
+
+\subsection{Transfer between settings}\label{sec:h1c}
+
+\begin{table}
+\caption{Transfer of a model fitted in one setting to another. ``Settings only'' is the ratio for a model without
+negativity, coherence or QMI.}
+\label{tab:h1c}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+Transfer & Ratio (98.3\% interval) & Settings & Passes\\
+ & & only & \\
+\colrule
+Dephasing $\to$ damping & 0.79 (0.32--2.24) & 0.61 & no\\
+Damping $\to$ dephasing & 0.42 (0.13--1.00) & 0.40 & no\\
+NARMA-10 $\to$ NARMA-5 & 0.81 (0.52--1.18) & 0.76 & no\\
+NARMA-10 $\to$ NARMA-20 & 0.95 (0.73--1.27) & 0.92 & yes\\
+NARMA-10 $\to$ Mackey--Glass & 1.07 (0.83--1.42) & 0.97 & yes\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+Two of the five transfers pass (Table~\ref{tab:h1c}), so H1c, which needs all of them, is not supported. A model with the
+settings alone transfers between tasks almost as well as the full model. What transfers is therefore mostly the effect of
+the settings and not of the quantum properties.
+
+%======================================================================
+\section{Discussion}\label{sec:discussion}
+%======================================================================
+
+\textbf{Why might damping do more harm here?} Several studies report the opposite, namely that amplitude damping
+helps~\cite{domingo2023,monzani2024,ricci2026}. In one explanation, damping gives a reservoir the ability to
+forget~\cite{monzani2024}. In our design each input resets a qubit, Eq.~(\ref{eq:reset}), which already removes old
+information. Extra damping may then only erase memory that the task needs. The memory results fit this idea, but a direct
+test would need reservoirs without the reset. Our result also does not say that adding dephasing improves a reservoir.
+The median error is higher at the strongest noise than at the weakest for both types.
+
+\textbf{Is the type of noise a design choice?} At equal loss of coherence, the two types of noise had very different
+effects. Coherence loss alone is therefore not enough to judge how harmful a noise source is for a reservoir of this kind.
+There is also a trade-off: dephasing keeps more memory, but more of its reservoirs fail to forget their starting state.
+
+\textbf{What do quantum properties tell us?} In this pilot, less than one might hope. QMI, negativity and
+coherence add almost nothing once the settings are known, and strongly dephased reservoirs outperform strongly damped ones
+although almost no entanglement or coherence is left. This does not contradict the relation between coherence and
+capacity found by Palacios \emph{et al.}~\cite{palacios2024}, who studied other types of noise, another measure of
+performance and a different size.
+
+\textbf{Limitations.}
+\begin{itemize}
+\item Four qubits is very small, and the results may not hold for larger systems.
+\item The comparison of noise types was found in the data and was not planned.
+\item Equal coherence loss is one fair way to match the two types of noise. Another way could change the size of the effect.
+\item The classical network was tuned for each task and had no measurement noise. The quantum reservoirs came from a fixed grid
+and did have it. This favours the classical side.
+\item All reservoirs share five input sequences, so the intervals do not include uncertainty from the inputs.
+\item Dephasing fails the memory check more often, so complete pairs are a selected group. The result
+survives when failures are kept (Table~\ref{tab:checks}).
+\item Everything is simulated, with one family of Hamiltonians, and the effect of measurement on the state is not modelled.
+\end{itemize}
+
+\textbf{Next steps.} The comparison should be repeated with more qubits, with reservoirs that do not reset a qubit, and with
+other ways of matching the noise. The H1b model must be replaced before the full study, which should be registered in
+advance.
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+
+In these small simulated reservoirs the type of noise mattered. Dephasing did less harm than amplitude damping when the noise
+was strong, and reservoirs with damping kept less memory. Quantum mutual information gave no useful extra
+information about performance, and a tuned classical network was better on every task.%CONFIRM-CONCLUSION
+
+\section*{Data and code availability}
+
+All code, data tables and figures are available at \url{https://github.com/sughraazim2008/QMI_diagnostics}. The
+numbers in this paper come from the scripts \texttt{analyze.py}, \texttt{noise\_comparison.py}, \texttt{audit\_pilot2.py}
+and \texttt{make\_pilot\_figures.py}.
+
+\section*{Statement on the use of AI}
+
+% TO DO (author): replace this line with your own statement before you submit or share the paper.
+\emph{[To be completed by the author before submission.]}
+
+\appendix
+
+%======================================================================
+\section{Validation}\label{app:validation}
+%======================================================================
+
+\textbf{Code tests.} Automatic tests compare the code with known results. For example, a Bell pair has negativity 0.5 and a total
+mutual information of 2~bits, amplitude damping relaxes a qubit to $\ket0$, and both types of noise give the same decay of
+coherence. The exact evolution agrees with an independent solver of the master equation to better than $10^{-7}$.
+
+\textbf{Classical network.} The tuned network beats the untuned network and the regression formula on every task
+(Table~\ref{tab:tasks}).
+
+\textbf{Dynamical regimes.} The mean ratio $\mean r$ of neighbouring energy-level spacings is about 0.531 for ergodic systems and
+0.386 for localised ones~\cite{oganesyan2007,atas2013}. The Hamiltonian in Eq.~(\ref{eq:H}) conserves parity, so $\mean r$ is
+computed separately in the two parity sectors. Four qubits have too few levels for this test, so the labels come from
+100 random Hamiltonians at $N=10$ (Table~\ref{tab:gap}). A point is called ergodic if $\mean r\geq0.50$, localised if
+$\mean r\leq0.45$ and $W\geq10$, and other otherwise.
+
+\begin{table}[b]
+\caption{Mean level-spacing ratio at $N=10$, with regime labels: E, ergodic; L, localised; O, other.}
+\label{tab:gap}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+ & $W=0.1$ & $W=5$ & $W=20$\\
+\colrule
+$h=0.1$ & 0.406 (O) & 0.513 (E) & 0.408 (L)\\
+$h=1$ & 0.531 (E) & 0.502 (E) & 0.405 (L)\\
+$h=10$ & 0.519 (E) & 0.444 (O) & 0.398 (L)\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\textbf{Attempted reproduction.} We tried to reproduce results of Palacios \emph{et al.}~\cite{palacios2024} at $N=5$. The
+attempt is not valid, because our noise was about 50 times weaker than theirs: their error probability applies to each
+small time step and ours was applied once per input. We therefore do not use it as evidence that the code is correct.
+
+%======================================================================
+\section{Earlier pilot and design changes}\label{app:v1}
+%======================================================================
+
+A first version of the pilot used the same grid but a washout of 500 steps. In that version, 165 of the 576 reservoirs
+failed the memory check. A separate test of the washout length (Table~\ref{tab:washout}) led to the 2,000 steps used in
+this paper.
+
+\begin{table}
+\caption{Share of reservoirs that pass the memory check, for different washout lengths (first pilot grid, $N=4$).}
+\label{tab:washout}
+\begin{ruledtabular}
+\begin{tabular}{lccccc}
+Washout (steps) & 250 & 500 & 1,000 & 2,000 & 4,000\\
+\colrule
+Amplitude damping & 75\% & 86\% & 95\% & 97\% & 100\%\\
+Dephasing & 47\% & 57\% & 66\% & 74\% & 82\%\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+Other changes were: QMI is given per qubit; purity and entropy were removed from the controls, because they are themselves
+properties of the state; the Mackey--Glass task predicts 17 steps ahead, because one-step prediction was too easy; and
+the transfer test allows for a different mean and spread in each task.
+
+The first pilot gave the same main answers. No reservoir beat the tuned network (0 of 411), and QMI was redundant (gain
+$-0.002$, with a 90\% interval from $-0.009$ to $+0.002$).
+
+A small run with six qubits was stopped early because it was slow. It covers 24 reservoirs, all with dephasing. The best error
+on NARMA-10 was 0.362, against 0.126 for the tuned classical network of matching size. This is too little data to draw
+conclusions about size.
+
+\bibliography{references}
+
+\end{document}

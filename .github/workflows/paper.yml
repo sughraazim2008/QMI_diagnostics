@@ -1,0 +1,26 @@
+name: paper
+
+on:
+  push:
+    paths: ["paper/latex/**", ".github/workflows/paper.yml"]
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends latexmk texlive-latex-extra texlive-publishers texlive-fonts-recommended cm-super
+      - name: Build
+        run: latexmk -pdf -interaction=nonstopmode main.tex
+        working-directory: paper/latex
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper
+          path: |
+            paper/latex/main.pdf
+            paper/latex/main.log
+            paper/latex/main.blg

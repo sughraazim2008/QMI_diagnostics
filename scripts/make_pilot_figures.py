@@ -1,7 +1,9 @@
 """Figures for the pilot write-up and talk.
 
 Usage: python scripts/make_pilot_figures.py [pilot2|confirm]
-Writes paper/figures/<preset>_noise*.png and, for pilot2, pilot2_tasks.png and pilot2_qmi.png
+Writes paper/figures/<preset>_noise*.png and, for pilot2, pilot2_tasks.png, pilot2_qmi.png and
+pilot2_diagnostics.png. The figures used in the LaTeX paper are also saved as PDF in
+paper/latex/figures/.
 """
 import sys
 from pathlib import Path
@@ -12,11 +14,19 @@ from matplotlib.ticker import PercentFormatter
 from noise_comparison import pairs, summarise
 
 from qrc_qmi import stats as st
-from qrc_qmi.figures import COLORS, INK, LABELS, MARKERS, MUTED, _save
+from qrc_qmi.figures import COLORS, INK, LABELS, MARKERS, MUTED
 
 plt.rcParams.update({"figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
-                     "font.size": 11, "axes.titlesize": 12})
+                     "font.size": 11, "axes.titlesize": 12, "pdf.fonttype": 42})
 OUT = Path("paper/figures")
+TEX = Path("paper/latex/figures")
+
+
+def _save(fig, path, tex=False):
+    fig.savefig(path, bbox_inches="tight")
+    if tex:
+        fig.savefig(TEX / f"{Path(path).stem}.pdf", bbox_inches="tight", metadata={"CreationDate": None})
+    plt.close(fig)
 
 
 def error_panel(ax, p, esn):
@@ -47,7 +57,7 @@ def noise(raw, esn, name):
     a.set_title("Median error (band: middle half)")
     b.set_title("Matched pairs (bars: 95% interval)")
     fig.tight_layout()
-    _save(fig, OUT / f"{name}_noise.png")
+    _save(fig, OUT / f"{name}_noise.png", tex=True)
     fig, ax = plt.subplots(figsize=(8.5, 3.6))
     error_panel(ax, p, esn)
     _save(fig, OUT / f"{name}_noise_error.png")
@@ -71,7 +81,25 @@ def tasks(raw, esn, path):
     ax.set(xlim=(-0.02, 1.02), xlabel="Test error (NRMSE), lower is better")
     ax.grid(axis="y", visible=False)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3)
-    _save(fig, path)
+    _save(fig, path, tex=True)
+
+
+def diagnostics(raw, path):
+    """Median and middle half of the three diagnostics and of linear memory, reservoirs passing the check."""
+    ok = raw[raw["esp_ok"]]
+    panels = {st.NEG: "Negativity", st.COH: "Coherence", st.TMI: "QMI per qubit (bits)", "ipc_deg1": "Linear memory capacity"}
+    fig, axes = plt.subplots(1, 4, figsize=(12, 3.1))
+    for ax, (col, title) in zip(axes, panels.items()):
+        for ch in ("dephasing", "amplitude_damping"):
+            q = ok[ok["channel"] == ch].groupby("gamma")[col].quantile([0.25, 0.5, 0.75]).unstack()
+            ax.fill_between(q.index, q[0.25], q[0.75], color=COLORS[ch], alpha=0.15, linewidth=0)
+            ax.plot(q.index, q[0.5], color=COLORS[ch], marker=MARKERS[ch], ms=5, label=LABELS[ch])
+        ax.set(xscale="log", title=title, xlabel="Noise strength γ")
+        ax.set_ylim(bottom=0)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    fig.tight_layout()
+    _save(fig, path, tex=True)
+    print(ok.groupby(["channel", "gamma"])[list(panels)].median().round(3).to_string())
 
 
 def qmi(raw, esn_table, path):
@@ -100,4 +128,5 @@ if __name__ == "__main__":
     noise(raw, esn["narma10"], name)
     if name == "pilot2":
         tasks(raw, esn, OUT / f"{name}_tasks.png")
+        diagnostics(raw, OUT / f"{name}_diagnostics.png")
         qmi(raw, table, OUT / f"{name}_qmi.png")
