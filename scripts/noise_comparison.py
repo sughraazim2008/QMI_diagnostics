@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from qrc_qmi.config import PRESETS
+
 KEYS = ["site", "gamma", "h", "W", "real"]
 TASKS = ("narma10", "narma5", "narma20", "mackey_glass")
 STRONG = 0.05
@@ -55,12 +57,14 @@ if __name__ == "__main__":
           f"({raw[~raw.esp_ok].channel.value_counts().to_dict()})")
 
     main = pairs(raw, "nrmse_narma10_s6")
+    complete = len(raw) == PRESETS[name].n_configs
     primary = summarise(main[main["gamma"] >= STRONG])
     rows = [dict(analysis="PRIMARY narma10 s6, gamma >= 0.05", **primary)]
     rows += [dict(analysis=f"{t} s6, all gamma", **summarise(pairs(raw, f"nrmse_{t}_s6"))) for t in TASKS]
     for t in TASKS[1:]:
         p = pairs(raw, f"nrmse_{t}_s6")
         rows.append(dict(analysis=f"{t} s6, gamma >= 0.05", **summarise(p[p["gamma"] >= STRONG])))
+        rows.append(dict(analysis=f"{t} s6, gamma < 0.05", **summarise(p[p["gamma"] < STRONG])))
     rows += [dict(analysis=f"narma10 {s}, all gamma", **summarise(pairs(raw, f"nrmse_narma10_{s}"))) for s in ("s5", "s4")]
     rows.append(dict(analysis="narma10 s6, all gamma, echo-state failures kept",
                      **summarise(pairs(raw, "nrmse_narma10_s6", passed_only=False))))
@@ -73,8 +77,16 @@ if __name__ == "__main__":
                        for g, p in main.groupby("gamma")])
     by.to_csv(out / "noise_by_gamma.csv", index=False)
     print(by.round(3).to_string(index=False))
-    label = decision(primary)
+    label = decision(primary) if complete else "incomplete run, no decision"
     print("decision:", label if name == "confirm" else f"exploratory only (rule would read: {label})")
+
+    if "ipc_deg1" in raw:      # exploratory: linear memory capacity as an explanation
+        m = pairs(raw, "ipc_deg1").merge(main, on=KEYS, suffixes=("_mem", "_err"))
+        mem = m.groupby("gamma")[["dephasing_mem", "amplitude_damping_mem"]].median().round(2)
+        print("median linear memory capacity\n" + mem.to_string())
+        mem.to_csv(out / "noise_memory.csv")
+        rho = m["diff_mem"].corr(m["diff_err"], method="spearman")
+        print(f"rank correlation of pair differences in memory and in error: {rho:.2f}")
 
     esn_file = out / "esn_baseline.parquet"
     if esn_file.exists():

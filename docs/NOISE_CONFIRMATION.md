@@ -28,6 +28,10 @@ the upper limits are below 50% and below 0. Otherwise *not confirmed*.
 tasks; 10^5 and 10^4 shots; all pairs including those that fail the echo-state check; and the number
 of configurations that beat an echo state network tuned on the new inputs.
 
+**Note added before the run (26 December 2026; rule unchanged).** The noise types are matched in
+coherence decay only: amplitude damping also relaxes the populations at rate gamma. The threshold
+gamma >= 0.05 was chosen from the pilot, so this run tests replication at N = 4 and nothing wider.
+
 If the run stops early, the result is reported as incomplete.
 
 Commands: `scripts/run_sweep.py confirm`, `scripts/tune_esn.py confirm`,
