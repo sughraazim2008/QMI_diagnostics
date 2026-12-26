@@ -23,9 +23,9 @@ TEX = Path("paper/latex/figures")
 
 
 def _save(fig, path, tex=False):
-    fig.savefig(path, bbox_inches="tight")
+    fig.savefig(path, bbox_inches="tight", metadata={"Software": None})
     if tex:
-        fig.savefig(TEX / f"{Path(path).stem}.pdf", bbox_inches="tight", metadata={"CreationDate": None})
+        fig.savefig(TEX / f"{Path(path).stem}.pdf", bbox_inches="tight", metadata={"CreationDate": None, "Creator": None, "Producer": None})
     plt.close(fig)
 
 

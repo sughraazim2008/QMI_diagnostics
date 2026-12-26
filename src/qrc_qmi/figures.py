@@ -36,7 +36,7 @@ plt.rcParams.update({
 
 def _save(fig, path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, bbox_inches="tight")
+    fig.savefig(path, bbox_inches="tight", metadata={"Software": None})
     plt.close(fig)
     return str(path)
 

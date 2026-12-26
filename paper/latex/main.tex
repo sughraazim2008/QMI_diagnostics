@@ -1,5 +1,3 @@
-% Which noise hurts a small quantum reservoir more?
-% Build: latexmk -pdf main.tex   (or upload this folder to Overleaf and press Recompile)
 \documentclass[aps,pra,twocolumn,superscriptaddress,longbibliography,nofootinbib,floatfix]{revtex4-2}
 
 \usepackage[T1]{fontenc}
@@ -15,6 +13,9 @@
 \newcommand{\ket}[1]{|#1\rangle}
 \newcommand{\bra}[1]{\langle #1|}
 \newcommand{\mean}[1]{\langle #1\rangle}
+
+\hypersetup{pdfcreator={},pdfproducer={}}
+\pdfinfoomitdate=1 \pdfsuppressptexinfo=-1 \pdftrailerid{}
 
 \begin{document}
 
@@ -40,7 +41,7 @@ quantum mutual information of the reservoir state predicts performance beyond th
 negativity and coherence. It does not: the cross-validated $R^2$ changes by $-0.003$ (96.7\% interval $-0.011$ to
 $+0.009$). None of the 498 reservoirs that pass a fading-memory check beats an echo state network with the same
 number of outputs, tuned for each task.
-The noise comparison was first noticed in these data and is therefore exploratory.%CONFIRM-ABSTRACT
+The noise comparison was first noticed in these data and is therefore exploratory.
 \end{abstract}
 
 \maketitle
@@ -397,8 +398,6 @@ median negativity is 0.000 with dephasing and 0.099 with amplitude damping, and 
 \textbf{An advantage of damping.} Amplitude damping makes a reservoir forget its starting state more reliably, with 8 failures
 against 70.
 
-%CONFIRM-SECTION
-
 \subsection{QMI does not improve predictions}\label{sec:h1a}
 
 \begin{table}
@@ -542,7 +541,7 @@ advance.
 
 In these small simulated reservoirs the type of noise mattered. Dephasing did less harm than amplitude damping when the noise
 was strong, and reservoirs with damping kept less memory. Quantum mutual information gave no useful extra
-information about performance, and a tuned classical network was better on every task.%CONFIRM-CONCLUSION
+information about performance, and a tuned classical network was better on every task.
 
 \section*{Data and code availability}
 

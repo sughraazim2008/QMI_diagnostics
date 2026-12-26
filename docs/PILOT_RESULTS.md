@@ -45,7 +45,7 @@ on the N = 10 labels, not on the N = 4 spectra.
 
 ## 2. Reproduction of Palacios et al. [14]
 
-> **Error found 26 December 2026.** Palacios et al. define p_err per Trotter step (Δt/50), but this run
+> **Error.** Palacios et al. define p_err per Trotter step (Δt/50), but this run
 > applied it per input period, so its noise is about 50 times weaker than theirs at the same p_err.
 > This section is not a reproduction of their figures until it is corrected and rerun.
 
@@ -275,7 +275,7 @@ All three diagnostics together add +0.012 to the design variables alone (interva
 +0.064), so at N = 4 most of what predicts performance is where the reservoir sits in the
 (γ, h, W, channel) grid, not its measured quantumness.
 
-**H1b: not established (corrected 26 December 2026).** The pre-specified model gives a channel × QMI
+**H1b: not established.** The pre-specified model gives a channel × QMI
 interaction of +0.33 (SE 0.06, Holm-adjusted p < 0.001) for T and +0.46 (SE 0.12, p = 0.0005)
 for pairwise QMI, which its rule labels **channel-dependent**. An earlier version of this section
 called that a firm signal. It is not, because the model forces γ, h and W to have the same effect
@@ -313,7 +313,7 @@ effect of the settings (`scripts/audit_pilot2.py`). The channel
 intervals are very wide with 44 sites and 4 realisations each; the main sweep has three
 system sizes of 72 sites each and 10 realisations per site.
 
-**Noise type and performance (exploratory, added 26 December 2026).** In matched pairs that pass the
+**Noise type and performance (exploratory).** In matched pairs that pass the
 echo-state check, dephasing has the lower NARMA-10 error in 86% of 217 pairs, and in 98% of 129 pairs at
 γ ≥ 0.05. This is about performance itself, not about the QMI relation of H1b. Numbers:
 `scripts/noise_comparison.py`; write-up: [paper/pilot_study.md](../paper/pilot_study.md); rule for the
