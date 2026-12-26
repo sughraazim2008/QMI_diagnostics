@@ -265,7 +265,7 @@ predictions and the Spearman correlation are reported alongside.
 
 The main sweep starts only after these checks pass.
 
-1. **Unit tests** (`pytest`, 57 tests). A Bell pair gives negativity 0.5 and T = 2 bits;
+1. **Unit tests** (`pytest`). A Bell pair gives negativity 0.5 and T = 2 bits;
    |+⟩^{⊗N} gives C = 2ᴺ − 1 and T = 0; product and classically correlated states give zero
    negativity; a GHZ state gives negativity 0.5 on every cut; each channel's Kraus form equals
    the exponential of its Lindblad generator, its Choi matrix is positive semidefinite and
@@ -280,7 +280,7 @@ The main sweep starts only after these checks pass.
    (`scripts/pilot_esp.py`): the share passing rises from 86% to 97% (amplitude damping) and
    from 57% to 74% (dephasing) between 500 and 2,000 steps. The distances are bimodal, so the
    result does not depend on the tolerance: 10⁻⁴ gives 100% and 78%.
-4. **Reproduction of [14]** (`scripts/reproduce_palacios.py`): at N = 5 under bit-flip and
+4. **Attempted reproduction of [14]** (not valid as run: the noise was about 50 times too weak; see [PILOT_RESULTS.md](PILOT_RESULTS.md)) (`scripts/reproduce_palacios.py`): at N = 5 under bit-flip and
    phase-flip noise, the IPC–coherence relation is monotonic, negativity falls substantially
    before capacity drops, and the two channels collapse onto one curve.
 5. **Baseline sanity.** The tuned ESN must beat the untuned ESN and the linear–quadratic

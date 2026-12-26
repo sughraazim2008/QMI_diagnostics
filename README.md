@@ -16,10 +16,14 @@ performance gap.
 ## Status
 
 The code is complete and tested (71 tests) and implements design v2. A gap-ratio pilot, an
-integrator calibration, an echo-state pilot, a qualitative reproduction of Palacios et al.
+integrator calibration, an echo-state pilot, an attempted reproduction of Palacios et al. (not valid: its noise was too weak)
 and reduced-size N = 4 pilot sweeps of both designs have been run and are in `results/`.
 The main sweep (4,320 configurations at N = 4, 5, 6) and the transfer sweep (288
 configurations at N = 7) have **not** been run.
+
+**Pilot write-up:** [paper/pilot_study.md](paper/pilot_study.md). In matched four-qubit pairs, dephasing did less
+harm than amplitude damping at strong noise; quantum mutual information did not improve predictions of
+performance; and no reservoir beat the tuned classical network.
 
 ## Use of AI
 
@@ -66,7 +70,7 @@ bootstrap analysis, the matched classical baseline), see **Run** below and
 ```bash
 .venv/bin/python scripts/pilot_gap_ratio.py            # regime map
 .venv/bin/python scripts/calibrate_ns.py --jobs 6      # integrator calibration
-.venv/bin/python scripts/reproduce_palacios.py         # validation against Palacios et al.
+.venv/bin/python scripts/reproduce_palacios.py         # attempted reproduction (see docs/PILOT_RESULTS.md)
 .venv/bin/python scripts/tune_esn.py main              # classical baselines
 .venv/bin/python scripts/run_sweep.py main --jobs 6    # main sweep (resumable)
 .venv/bin/python scripts/analyze.py --main results/main/main.parquet --esn results/main/esn_baseline.parquet

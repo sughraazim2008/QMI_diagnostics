@@ -313,6 +313,12 @@ effect of the settings (`scripts/audit_pilot2.py`). The channel
 intervals are very wide with 44 sites and 4 realisations each; the main sweep has three
 system sizes of 72 sites each and 10 realisations per site.
 
+**Noise type and performance (exploratory, added 26 December 2026).** In matched pairs that pass the
+echo-state check, dephasing has the lower NARMA-10 error in 86% of 217 pairs, and in 98% of 129 pairs at
+γ ≥ 0.05. This is about performance itself, not about the QMI relation of H1b. Numbers:
+`scripts/noise_comparison.py`; write-up: [paper/pilot_study.md](../paper/pilot_study.md); rule for the
+test on new data: [NOISE_CONFIRMATION.md](NOISE_CONFIRMATION.md).
+
 ### 6.3 What this suggests for the paper
 
 If the main sweep agrees with the pilot, the paper's findings would be: (i) under a matched,
