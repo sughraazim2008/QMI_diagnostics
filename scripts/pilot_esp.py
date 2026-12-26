@@ -2,7 +2,7 @@
 
 For every configuration of a preset, two Haar-random initial states are driven by the same
 uniform input and their trace distance is recorded at several washout lengths.
-Usage: python scripts/pilot_esp.py pilot --jobs 6
+Usage: python scripts/pilot_esp.py pilot2 --jobs 6
 """
 import argparse
 import os

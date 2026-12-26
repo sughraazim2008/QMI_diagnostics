@@ -105,5 +105,8 @@ Corrections relative to draft v1:
 2. Decide and justify the two margins (0.02 and 0.1) and the 0.70 threshold.
 3. Decide whether purity belongs in the primary controls (v2 says no) and write down why.
 4. Check the compute budget for the main and transfer sweeps (`scripts/estimate_cost.py`).
-5. Freeze the code (git tag), then register hypotheses, design and analysis plan on OSF.
-6. Only then run `scripts/run_sweep.py main` and `transfer`.
+5. Replace the H1b model. The pilot showed that it reports an interaction even when there is none,
+   because γ, h and W are forced to act identically in both channels
+   ([PILOT_RESULTS.md](PILOT_RESULTS.md), Section 6.2). Open until decided.
+6. Freeze the code (git tag), then register hypotheses, design and analysis plan on OSF.
+7. Only then run `scripts/run_sweep.py main` and `transfer`.

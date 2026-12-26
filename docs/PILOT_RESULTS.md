@@ -45,6 +45,10 @@ on the N = 10 labels, not on the N = 4 spectra.
 
 ## 2. Reproduction of Palacios et al. [14]
 
+> **Error found 26 December 2026.** Palacios et al. define p_err per Trotter step (Δt/50), but this run
+> applied it per input period, so its noise is about 50 times weaker than theirs at the same p_err.
+> This section is not a reproduction of their figures until it is corrected and rerun.
+
 `scripts/reproduce_palacios.py`: N = 5, 5 Hamiltonian realisations, 10⁴ steps, IPC to degree
 4 and delay 12, Z + ZZ readout without multiplexing (15 features), Gaussian readout noise
 σ = 10⁻³. This is smaller than the original study (degree 6, 10⁵ steps), so the comparison is
@@ -271,15 +275,25 @@ All three diagnostics together add +0.012 to the design variables alone (interva
 +0.064), so at N = 4 most of what predicts performance is where the reservoir sits in the
 (γ, h, W, channel) grid, not its measured quantumness.
 
-**H1b.** On the 44 common-support sites the channel × QMI interaction is +0.33 (SE 0.06,
-Holm-adjusted p < 0.001) for T and +0.46 (SE 0.12, p = 0.0005) for pairwise QMI. Decision:
-**channel-dependent**. The QMI slope is +0.55 (SE 0.18) under amplitude damping and +0.21
-(SE 0.19) under dephasing. Coherence and negativity show interactions of the same size (+0.33
-and +0.36). This is a much firmer signal than in the v1 pilot (+0.33, SE 0.14, on unbalanced
-data): with paired Hamiltonians the standard error more than halved. It suggests that the
-single capacity–coherence curve that [14] found for bit-flip and phase-flip noise does not
-extend to amplitude damping, which is the paper's most novel question. It is one system size
-and a pilot, so it needs the main sweep to confirm.
+**H1b: not established (corrected 26 December 2026).** The pre-specified model gives a channel × QMI
+interaction of +0.33 (SE 0.06, Holm-adjusted p < 0.001) for T and +0.46 (SE 0.12, p = 0.0005)
+for pairwise QMI, which its rule labels **channel-dependent**. An earlier version of this section
+called that a firm signal. It is not, because the model forces γ, h and W to have the same effect
+in both channels. QMI falls with γ, so a channel-specific effect of γ is counted as a
+channel × QMI interaction. Exploratory checks (`scripts/audit_pilot2.py`):
+
+* Letting the settings act differently in each channel changes the T interaction to +0.10
+  (SE 0.09, p = 0.29) with straight-line effects, +0.00 (SE 0.12, p = 0.97) with squares added, and
+  +0.23 (SE 0.13, p = 0.10) with a separate effect for every level. Pairwise QMI gives +0.24 to
+  +0.40 (uncorrected p = 0.01 to 0.11).
+* In simulated data with no true interaction, the pre-specified model still reports one in at
+  least 99.9% of 1,000 data sets, where 1.7% is intended. The model with
+  a separate effect for every level does so in 2.2% to 3.3%; the straight-line and squared models
+  in 0.5% to 11.6%, depending on how the data were simulated.
+
+So the pre-specified test cannot distinguish the hypothesis from a difference in how the settings
+act. The pilot neither shows nor rules out channel dependence, and the H1b model must be replaced
+before pre-registration.
 
 **H1c.**
 
@@ -292,7 +306,10 @@ and a pilot, so it needs the main sweep to confirm.
 | NARMA-10 → Mackey–Glass | 0.595 | 0.636 | 1.07 (0.83 to 1.42) | 0.78 | Yes |
 
 H0c is not rejected, because not every transfer passes. A model fitted on NARMA-10 carries
-over to the harder tasks but not across channels, which agrees with H1b. The channel
+over to the harder tasks; the channel transfers do not pass. This says little about the diagnostics:
+a model with the settings alone (no negativity, coherence or QMI) gives almost the same ratios for
+NARMA-20 (0.92 against 0.95) and Mackey–Glass (0.97 against 1.07), so what transfers is mostly the
+effect of the settings (`scripts/audit_pilot2.py`). The channel
 intervals are very wide with 44 sites and 4 realisations each; the main sweep has three
 system sizes of 72 sites each and 10 realisations per site.
 
@@ -300,10 +317,10 @@ system sizes of 72 sites each and 10 realisations per site.
 
 If the main sweep agrees with the pilot, the paper's findings would be: (i) under a matched,
 tuned ESN and realistic measurement noise, these reservoirs do not reach a positive gap;
-(ii) QMI is redundant with negativity and coherence as a predictor; (iii) the
-diagnostic–performance relationship depends on the decoherence channel; (iv) a diagnostic
-model transfers across tasks better than across channels. Points (ii) and (iii) are the
-answers to H1a and H1b; (iii) is a positive result and (ii) a clean negative one. None of
+(ii) QMI is redundant with negativity and coherence as a predictor; (iii) a
+model of performance transfers across tasks, mostly through the settings and not the diagnostics.
+Point (ii) is the answer to H1a and a clean negative result. H1b has no answer yet: its
+pre-specified model is confounded (Section 6.2). None of
 this can be claimed until the pre-registered sweep is run.
 
 ## 7. Compute budget (design v2)

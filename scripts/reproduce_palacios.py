@@ -5,6 +5,9 @@ Set-up as reported for [14] (arXiv:2409.17734) -- CONFIRM EACH VALUE AGAINST THE
   h = 1, W = 0 (ergodic) or 10 (localised), dt = 10, mixed input rho_1 = diag(s, 1 - s),
   bit-flip / phase-flip Lindblad noise gamma (sigma rho sigma - rho) on every qubit, strength
   quoted as p_err = (1 - exp(-2 gamma dt)) / 2 in [0, 0.05], Gaussian readout noise sigma = 1e-3.
+KNOWN ERROR (found 26 December 2026, not yet rerun): [14] defines p_err per Trotter step,
+dt / 50 = 0.2, not per input period.  This script uses the whole period, so its noise is about
+50 times weaker than in the paper at the same p_err.
 Differences from [14], chosen to keep the run short: Z + ZZ readout without time
 multiplexing, IPC up to degree 4 and delay 12 on 10^4 steps (the paper uses degree 6 and
 10^5 steps), fewer disorder realisations.  The comparison is therefore qualitative.

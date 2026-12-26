@@ -89,13 +89,17 @@ PILOT2 = replace(
     narma_tasks=("narma10", "narma5", "narma20"), mackey_glass=True,
 )
 
+# Fresh Hamiltonians and inputs (new seed) to test the noise comparison found in pilot2.
+# The decision rule was fixed before the run: docs/NOISE_CONFIRMATION.md.
+CONFIRM = replace(PILOT2, name="confirm", n_real=2, compute_ipc=False, base_seed=20261226)
+
 SMOKE = replace(
     MAIN, name="smoke", Ns=(3,), gammas=(0.01, 0.3), hs=(1.0,), Ws=(0.1, 20.0), n_real=2,
     splits=Splits(washout=100, n_train=300, n_val=100, n_test=150), n_inputs=2,
     narma_tasks=("narma10", "narma5"), mackey_glass=True, diag_steps=20, ipc_delay=5, ipc_degree=2,
 )
 
-PRESETS = {c.name: c for c in (MAIN, TRANSFER, PILOT2, SMOKE)}
+PRESETS = {c.name: c for c in (MAIN, TRANSFER, PILOT2, CONFIRM, SMOKE)}
 
 
 def load_n_s(path: str | Path = "configs/n_s.json") -> dict:

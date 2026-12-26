@@ -15,11 +15,16 @@ performance gap.
 
 ## Status
 
-The code is complete and tested (57 tests) and implements design v2. A gap-ratio pilot, an
+The code is complete and tested (71 tests) and implements design v2. A gap-ratio pilot, an
 integrator calibration, an echo-state pilot, a qualitative reproduction of Palacios et al.
 and reduced-size N = 4 pilot sweeps of both designs have been run and are in `results/`.
 The main sweep (4,320 configurations at N = 4, 5, 6) and the transfer sweep (288
-configurations at N = 7) have **not** been run; they should follow pre-registration.
+configurations at N = 7) have **not** been run.
+
+## Use of AI
+
+The use of AI assistance in this project is described in the accompanying paper. The results are pilot results and have not been
+peer reviewed.
 
 ## Install
 
