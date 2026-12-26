@@ -23,7 +23,7 @@ configurations at N = 7) have **not** been run.
 
 **Pilot paper:** [PDF](paper/pilot_paper.pdf) and [LaTeX source](paper/latex/main.tex); shorter version:
 [paper/pilot_study.md](paper/pilot_study.md). In matched four-qubit pairs, dephasing did less
-harm than amplitude damping at strong noise; quantum mutual information did not improve predictions of
+harm than amplitude damping at strong noise, and this was confirmed on 288 new reservoirs; quantum mutual information did not improve predictions of
 performance; and no reservoir beat the tuned classical network.
 
 ## Status of the results

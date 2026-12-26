@@ -36,3 +36,9 @@ If the run stops early, the result is reported as incomplete.
 
 Commands: `scripts/run_sweep.py confirm`, `scripts/tune_esn.py confirm`,
 `scripts/noise_comparison.py confirm`.
+
+## Result
+
+The run completed all 288 configurations on 26 December 2026. 43 fail the echo-state check. **Confirmed:** dephasing has the
+lower error in 62 of 63 pairs (98%, interval 95% to 100%), and the median difference is 0.111 (0.060 to 0.151).
+Tables: `results/confirm/`.
