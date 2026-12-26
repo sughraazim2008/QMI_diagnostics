@@ -21,7 +21,8 @@ and reduced-size N = 4 pilot sweeps of both designs have been run and are in `re
 The main sweep (4,320 configurations at N = 4, 5, 6) and the transfer sweep (288
 configurations at N = 7) have **not** been run.
 
-**Pilot write-up:** [paper/pilot_study.md](paper/pilot_study.md). In matched four-qubit pairs, dephasing did less
+**Pilot paper:** [PDF](paper/pilot_paper.pdf) and [LaTeX source](paper/latex/main.tex); shorter version:
+[paper/pilot_study.md](paper/pilot_study.md). In matched four-qubit pairs, dephasing did less
 harm than amplitude damping at strong noise; quantum mutual information did not improve predictions of
 performance; and no reservoir beat the tuned classical network.
 
