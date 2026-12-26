@@ -1,14 +1,14 @@
-"""Validation check 4 (Methods 2.10): qualitative reproduction of Palacios et al. [14].
+"""Validation check 4 (Methods 2.10): qualitative reproduction of Palacios et al. [24].
 
-Set-up as reported for [14] (arXiv:2409.17734) -- CONFIRM EACH VALUE AGAINST THE PAPER:
+Set-up as reported for [24] (arXiv:2409.17734; see docs/PILOT_RESULTS.md, Section 2):
   N = 5, all-to-all H = sum J_ij X_i X_j + sum (h + w_i) Z_i, J_ij ~ U[0, 1], w_i ~ U[-W, W],
   h = 1, W = 0 (ergodic) or 10 (localised), dt = 10, mixed input rho_1 = diag(s, 1 - s),
   bit-flip / phase-flip Lindblad noise gamma (sigma rho sigma - rho) on every qubit, strength
   quoted as p_err = (1 - exp(-2 gamma dt)) / 2 in [0, 0.05], Gaussian readout noise sigma = 1e-3.
-KNOWN ERROR (found 26 December 2026, not yet rerun): [14] defines p_err per Trotter step,
+KNOWN ERROR (found 26 December 2026, not yet rerun): [24] defines p_err per Trotter step,
 dt / 50 = 0.2, not per input period.  This script uses the whole period, so its noise is about
 50 times weaker than in the paper at the same p_err.
-Differences from [14], chosen to keep the run short: Z + ZZ readout without time
+Differences from [24], chosen to keep the run short: Z + ZZ readout without time
 multiplexing, IPC up to degree 4 and delay 12 on 10^4 steps (the paper uses degree 6 and
 10^5 steps), fewer disorder realisations.  The comparison is therefore qualitative.
 
@@ -82,7 +82,7 @@ if __name__ == "__main__":
     m.to_csv(out / "repro14_means.csv")
     print(m.round(4).to_string())
     erg = df[df.W == 0]
-    lines = ["# Reproduction of Palacios et al. [14] (qualitative)\n",
+    lines = ["# Reproduction of Palacios et al. [24] (qualitative)\n",
              f"{a.n_real} realisations, {a.steps} steps, IPC to degree {a.degree} and delay {a.delay}, "
              f"readout noise sigma = {a.sigma}.\n"]
     rho = spearmanr(erg["coherence"], erg["ipc_total_noisy"])[0]
@@ -113,4 +113,4 @@ if __name__ == "__main__":
     d["diag_tmi_per_qubit"] = d["diag_tmi_per_qubit"] / N
     fg.scatter_by_channel(d, ["diag_coherence", "diag_negativity", "diag_tmi_per_qubit"], "ipc_total",
                           out / "repro14_ipc_vs_diagnostics.png",
-                          "Reproduction of [14], ergodic regime: IPC against diagnostics")
+                          "Reproduction of [24], ergodic regime: IPC against diagnostics")

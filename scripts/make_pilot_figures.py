@@ -23,6 +23,7 @@ TEX = Path("paper/latex/figures")
 
 
 def _save(fig, path, tex=False):
+    OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, bbox_inches="tight", metadata={"Software": None})
     if tex:
         fig.savefig(TEX / f"{Path(path).stem}.pdf", bbox_inches="tight", metadata={"CreationDate": None, "Creator": None, "Producer": None})

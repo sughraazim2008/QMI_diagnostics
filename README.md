@@ -15,22 +15,18 @@ performance gap.
 
 ## Status
 
-The code is complete and tested (71 tests) and implements design v2. A gap-ratio pilot, an
+The code is tested and implements design v2. A gap-ratio pilot, an
 integrator calibration, an echo-state pilot, an attempted reproduction of Palacios et al. (not valid: its noise was too weak)
 and reduced-size N = 4 pilot sweeps of both designs have been run and are in `results/`.
 The main sweep (4,320 configurations at N = 4, 5, 6) and the transfer sweep (288
 configurations at N = 7) have **not** been run.
 
-**Pilot paper:** [PDF](paper/pilot_paper.pdf) and [LaTeX source](paper/latex/main.tex); shorter version:
-[paper/pilot_study.md](paper/pilot_study.md). In matched four-qubit pairs, dephasing did less
+**Paper:** [PDF](paper/pilot_paper.pdf) and [LaTeX source](paper/latex/main.tex). In matched four-qubit pairs, dephasing did less
 harm than amplitude damping at strong noise, and this was confirmed on 288 new reservoirs; quantum mutual information did not improve predictions of
 performance; and no reservoir beat the tuned classical network, although the best one
 comes close on NARMA-10 when both have the same measurement noise (`scripts/check_noisy_esn.py`).
 
-## Status of the results
-
-The results are pilot results and have not been
-peer reviewed.
+The results are pilot results and have not been peer reviewed.
 
 ## Install
 

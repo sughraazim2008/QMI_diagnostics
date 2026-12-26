@@ -96,7 +96,7 @@ Corrections relative to draft v1:
 * **Collinearity.** QMI, coherence and negativity are strongly correlated (0.86–0.92 in the
   pilot). No design removes that; it is the substance of H1a.
 * **Small systems.** N ≤ 7 is far from the sizes where a quantum advantage is conjectured.
-  Conclusions are limited to these sizes, as in [32].
+  Conclusions are limited to these sizes.
 
 ## 5. Before pre-registering
 

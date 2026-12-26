@@ -1,4 +1,4 @@
-# Reproduction of Palacios et al. [14] (qualitative)
+# Reproduction of Palacios et al. [24] (qualitative)
 
 5 realisations, 10000 steps, IPC to degree 4 and delay 12, readout noise sigma = 0.001.
 

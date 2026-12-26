@@ -6,7 +6,7 @@
 2. H1b false alarms: data are simulated with NO true interaction (wild cluster errors), and each
    model is asked how often it still reports one at alpha = 0.05/3.
 3. H1c: does a model with the settings only (no diagnostics) transfer as well as the full model?
-4. Headline numbers for the abstracts: wins against the ESN on every task, and R^2 of simple models.
+4. Headline numbers: wins against the ESN on every task, and R^2 of simple models.
 
 Usage: python scripts/audit_pilot2.py [n_simulations]        (about 15 s)
 """

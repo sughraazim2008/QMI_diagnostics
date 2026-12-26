@@ -1,6 +1,7 @@
 # Methods (as implemented, design v2)
 
-This is Section 2 of the paper rewritten to match the code in this repository exactly.
+This describes the methods exactly as the code in this repository implements them. Numbers in
+square brackets refer to the reference list of [the paper](../paper/pilot_paper.pdf).
 It describes design v2; [DESIGN_V2.md](DESIGN_V2.md) lists what changed from draft v1 and why.
 Each subsection names the module that implements it. Values marked † are proposals to be
 fixed in the pre-registration. Where the code departs from draft v1 of the paper, the
@@ -9,7 +10,7 @@ change is listed in [DESIGN_V2.md](DESIGN_V2.md).
 ## 2.1 Reservoir model — `hamiltonian.py`, `reservoir.py`
 
 The reservoir is a network of N qubits with all-to-all transverse-field Ising couplings and
-on-site disorder [5], [7], [14]:
+on-site disorder [6], [11], [24]:
 
 $$H = \sum_{i<j} J_{ij}\,\sigma^x_i \sigma^x_j + \frac{1}{2}\sum_{i=1}^{N} (h + D_i)\,\sigma^z_i,
 \qquad J_{ij} \sim \mathcal{U}\!\left[-\tfrac{J_s}{2}, \tfrac{J_s}{2}\right], \quad D_i \sim \mathcal{U}[-W, W].$$
@@ -31,14 +32,14 @@ ensemble at N = 10 (100 realisations, `scripts/pilot_gap_ratio.py`): *ergodic* i
 gap ratio is still recorded and entered as a control.
 
 **Input injection.** At step k a scalar input s_k ∈ [0, 1] is written into qubit 1 by the
-reset-and-write map [5]:
+reset-and-write map [6]:
 
 $$\rho \;\mapsto\; |\psi_{s_k}\rangle\langle\psi_{s_k}| \otimes \mathrm{Tr}_1(\rho),
 \qquad |\psi_{s}\rangle = \sqrt{1-s}\,|0\rangle + \sqrt{s}\,|1\rangle ,$$
 
 followed by evolution for one input period Δt under the master equation of Section 2.2.
 Two further encodings are implemented: the mixed state ρ₁ = diag(s, 1 − s), which is the
-encoding of the main text of [14] and is used for the reproduction, and the rotation
+encoding of the main text of [24] and is used for the reproduction, and the rotation
 |ψ_s⟩ = exp(−iπsσˣ/2)|0⟩, used as the sensitivity check.
 
 ## 2.2 Decoherence channels and simulation — `channels.py`, `reservoir.py`
@@ -51,7 +52,7 @@ $$\dot{\rho} = -i[H, \rho] + \sum_{i=1}^{N} \left( L_i \rho L_i^{\dagger} - \tfr
 |---|---|---|---|---|
 | Pure dephasing | L = (√γ/2) σᶻ | Yes | p = (1 − e^{−γt/2})/2 | Main comparison (H1b) |
 | Amplitude damping | L = √γ σ⁻, σ⁻ = \|0⟩⟨1\| | No | p = 1 − e^{−γt} | Main comparison (H1b) |
-| Phase flip, bit flip | L = √γ σᶻ, √γ σˣ | Yes | p = (1 − e^{−2γt})/2 | Reproduction of [14] only |
+| Phase flip, bit flip | L = √γ σᶻ, √γ σˣ | Yes | p = (1 − e^{−2γt})/2 | Reproduction of [24] only |
 
 With these definitions pure dephasing and amplitude damping both damp single-qubit coherences
 as e^{−γt/2} (T₂ = 2/γ), so the main comparison is at equal coherence decay. Amplitude damping
@@ -76,7 +77,7 @@ safety margin. The measured values are in [Section 2.10](#210-validation).
 ## 2.3 Readout and finite sampling — `reservoir.py`, `readout.py`
 
 At the end of each of the V sub-intervals the expectation values ⟨σᶻᵢ⟩ and ⟨σᶻᵢσᶻⱼ⟩ are
-recorded (time multiplexing) [5], [8]. This gives D = V [N + N(N − 1)/2] features plus a bias:
+recorded (time multiplexing) [6]. This gives D = V [N + N(N − 1)/2] features plus a bias:
 D = 100, 210 and 360 for N = 4, 6 and 8 with V = 10†, Δt = 10†.
 
 Finite sampling is part of every primary analysis. All observables are diagonal in the
@@ -88,13 +89,13 @@ with z standard normal, which has the exact mean p and the exact covariance
 (diag p − ppᵀ)/n_shots. Each observable therefore has variance (1 − ⟨O⟩²)/n_shots and the
 errors of different observables carry the correlations of the state. Noise is independent
 between time steps and is present in training, validation and test data alike. The primary
-setting is n_shots = 10⁶, close to the σ = 10⁻³ of [14]; 10⁵ and 10⁴ are secondary.
-Measurement back-action is not modelled: an ensemble or restart protocol is assumed [28],
+setting is n_shots = 10⁶, close to the σ = 10⁻³ of [24]; 10⁵ and 10⁴ are secondary.
+Measurement back-action is not modelled: an ensemble or restart protocol is assumed [32],
 which is discussed as a limitation.
 
 ## 2.4 Tasks and capacity — `tasks.py`, `ipc.py`
 
-**NARMA-10** [3] is the primary task. With u_k drawn independently from 𝒰[0, 0.5]:
+**NARMA-10** [29] is the primary task. With u_k drawn independently from 𝒰[0, 0.5]:
 
 $$y_{k+1} = 0.3\,y_k + 0.05\,y_k \sum_{i=0}^{9} y_{k-i} + 1.5\,u_{k-9}\,u_k + 0.1 .$$
 
@@ -116,7 +117,7 @@ delay time ahead. At this horizon a regression on the last ten inputs and their 
 reaches an NRMSE of only 0.14, so the task cannot be solved without memory; one-step
 prediction, by contrast, is almost linear.
 
-**Information processing capacity** follows [4]. Targets are products of normalised Legendre
+**Information processing capacity** follows [28]. Targets are products of normalised Legendre
 polynomials of delayed inputs u = 2s − 1, up to total degree 3 and delay 20† (2,023 targets).
 The capacity of a target z is ‖Qᵀz‖²/‖z‖², with Q an orthonormal basis of the centred
 features, evaluated on the 3,500 post-washout steps of the first input realisation with the
@@ -134,11 +135,11 @@ and the training-segment fit at that λ is scored on the test segment:
 
 $$\mathrm{NRMSE} = \sqrt{ \langle (y_k - \hat{y}_k)^2 \rangle / \mathrm{Var}(y) } .$$
 
-The classical baseline is a leaky echo state network [1], [43]:
+The classical baseline is a leaky echo state network [1], [3]:
 
 $$x_{k+1} = (1-a)\,x_k + a \tanh\!\left( W x_k + W_{\mathrm{in}}\, s_k + b \right).$$
 
-It has D nodes, so both models fit D + 1 readout weights [32], [33]. W has 10% non-zero
+It has D nodes, so both models fit D + 1 readout weights, as a fair comparison needs [26]. W has 10% non-zero
 entries drawn from 𝒰[−1, 1] and is rescaled to spectral radius ρ; W_in and b are drawn from
 𝒰[−1, 1] and multiplied by the input and bias scalings. The ESN is tuned with a
 tree-structured Parzen estimator (Optuna) over a ∈ [0.05, 1] (log scale), ρ ∈ [0.1, 1.5],
@@ -175,16 +176,16 @@ every period, just before the next reset, and averaged over the window. Entropie
 
 | Diagnostic | Definition | Notes |
 |---|---|---|
-| Negativity N̄ | Mean of (‖ρ^{T_A}‖₁ − 1)/2 over all 2^{N−1} − 1 bipartitions [36] | As in [14]; mean log-negativity log₂‖ρ^{T_A}‖₁ is secondary |
-| l1 coherence C | Σ_{i≠j} \|ρ_ij\| / (2ᴺ − 1), computational basis [37] | Basis matches the readout |
-| Total mutual information T | [Σᵢ S(ρᵢ) − S(ρ)] / N [14], [38] | Primary QMI |
+| Negativity N̄ | Mean of (‖ρ^{T_A}‖₁ − 1)/2 over all 2^{N−1} − 1 bipartitions [49] | As in [24]; mean log-negativity log₂‖ρ^{T_A}‖₁ is secondary |
+| l1 coherence C | Σ_{i≠j} \|ρ_ij\| / (2ᴺ − 1), computational basis [50] | Basis matches the readout |
+| Total mutual information T | [Σᵢ S(ρᵢ) − S(ρ)] / N [24], [33] | Primary QMI |
 | Pairwise QMI Ī | Mean over pairs of S(ρᵢ) + S(ρⱼ) − S(ρᵢⱼ) | Secondary QMI; half-chain I(A:B) also stored |
-| Classical correlations, hookup | T(Δ[ρ]) and Σᵢ H(diag ρᵢ) − S(ρ) [39] | Stored for the reproduction of [14] |
+| Classical correlations, hookup | T(Δ[ρ]) and Σᵢ H(diag ρᵢ) − S(ρ) [34] | Stored for the reproduction of [24] |
 | Controls | log₁₀ γ, log₁₀ h, log₁₀ W, gap ratio r, channel, one indicator per system size | Entered in every model; a control that is constant in a fitting set is dropped |
 | Purity Tr ρ² | | A state property like the diagnostics, so not a primary control; added in a sensitivity analysis. S(ρ) is stored but not used: it is rank-correlated with purity at −1.00 |
 
 For pure states the mutual information across a bipartition equals twice the entanglement
-entropy [40], so any difference between QMI and entanglement measures comes from mixedness.
+entropy [45], so any difference between QMI and entanglement measures comes from mixedness.
 The sensitivity analysis with purity shows how much of QMI's contribution is of that kind.
 
 ## 2.8 Experimental design — `config.py`
@@ -194,7 +195,7 @@ one site. Sites (N, γ, h, W) are the groups for cross-validation and the cluste
 bootstrap and for robust standard errors, because the two channels at a site share
 Hamiltonians.
 
-| Factor | Main sweep (`main`) | Transfer sweep (`transfer`) | Reproduction of [14] |
+| Factor | Main sweep (`main`) | Transfer sweep (`transfer`) | Reproduction of [24] |
 |---|---|---|---|
 | N | 4, 5, 6 | 7 | 5 |
 | Channel | Dephasing, amplitude damping | Same | Bit flip, phase flip |
@@ -280,7 +281,7 @@ The main sweep starts only after these checks pass.
    (`scripts/pilot_esp.py`): the share passing rises from 86% to 97% (amplitude damping) and
    from 57% to 74% (dephasing) between 500 and 2,000 steps. The distances are bimodal, so the
    result does not depend on the tolerance: 10⁻⁴ gives 100% and 78%.
-4. **Attempted reproduction of [14]** (not valid as run: the noise was about 50 times too weak; see [PILOT_RESULTS.md](PILOT_RESULTS.md)) (`scripts/reproduce_palacios.py`): at N = 5 under bit-flip and
+4. **Attempted reproduction of [24]** (not valid as run: the noise was about 50 times too weak; see [PILOT_RESULTS.md](PILOT_RESULTS.md)) (`scripts/reproduce_palacios.py`): at N = 5 under bit-flip and
    phase-flip noise, the IPC–coherence relation is monotonic, negativity falls substantially
    before capacity drops, and the two channels collapse onto one curve.
 5. **Baseline sanity.** The tuned ESN must beat the untuned ESN and the linear–quadratic
@@ -319,6 +320,3 @@ Exact package versions are pinned in `requirements-lock.txt`.
 
 See [DESIGN_V2.md](DESIGN_V2.md): Section 3 lists every change from draft v1 with its reason,
 Section 4 what the redesign does not change, and Section 5 the steps before pre-registration.
-Two corrections concern the description of [14] in the paper text: its main encoding is the
-mixed state diag(s, 1 − s), not the pure state of [5], and its noise is a continuous Lindblad
-term quoted as an error probability, not a discrete Pauli channel.
