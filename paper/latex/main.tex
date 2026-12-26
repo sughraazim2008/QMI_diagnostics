@@ -39,7 +39,7 @@ in the type of noise, dephasing gives the lower error on the NARMA-10 task in 86
 129 pairs. Reservoirs with amplitude damping also keep less memory of past inputs. We then test whether the
 quantum mutual information of the reservoir state predicts performance beyond the reservoir settings, entanglement
 negativity and coherence. It does not: the cross-validated $R^2$ changes by $-0.003$ (96.7\% interval $-0.011$ to
-$+0.009$). None of the 498 reservoirs that pass a fading-memory check beats an echo state network with the same
+$+0.009$). None of the 498 reservoirs that pass a fading-memory check beats a noise-free echo state network with the same
 number of outputs, tuned for each task.
 The noise comparison was first noticed in these data. We therefore repeated it on 288 new reservoirs with a rule fixed
 beforehand, and it was confirmed: dephasing was better in 98\% of 63 strong-noise pairs (95\% to 100\%).
@@ -231,6 +231,7 @@ task~\cite{mackey1977} is to predict a chaotic series with delay 17, 17 steps ah
 
 Each run has 2,000 steps of washout, which let the reservoir forget its starting state, then 2,000 steps for training,
 500 for validation and 1,000 for testing. Every reservoir and the classical network use the same five input sequences.
+An input sequence is redrawn if a NARMA series diverges on it, which happened once in the pilot and not in the repeat.
 
 \subsection{Training and classical comparison}\label{sec:esn}
 
@@ -244,7 +245,7 @@ An error of 0 is perfect, and 1 is no better than always predicting the average.
 The classical model is a leaky echo state network~\cite{jaeger2001,lukosevicius2009} with 100 nodes, equal to the
 number of quantum features. Its leak rate, spectral radius, input scaling and bias scaling are tuned with
 Optuna~\cite{akiba2019}, using 100 trials for each task, and the chosen network is tested with ten new sets of random
-weights. Its outputs contain no measurement noise. The quantum reservoirs come from a fixed grid and only their readout
+weights. Its outputs contain no measurement noise; Sec.~\ref{sec:gap} also reports a check with noise. The quantum reservoirs come from a fixed grid and only their readout
 is trained. Two simpler references are an untuned echo state network and a regression on the last ten inputs and their
 products.
 
@@ -507,6 +508,11 @@ Table~\ref{tab:tasks}). This is still true when the 78 excluded
 reservoirs are kept. For NARMA-10 the 95\% interval for the share that win is 0\% to 0.8\%. On NARMA-10, 5.2\% of the quantum reservoirs beat the regression formula, which uses no
 reservoir at all.
 
+These networks have no measurement noise, unlike the reservoirs. As a check added later, we gave the network noise of the
+same size and tuned it again for NARMA-10 in the same way. Its error rises from 0.226 to 0.362, while the best reservoir
+reaches 0.367. With $10^6$ shots still no reservoir wins (0 of 498, and 0 of 245 in the repeat); with $10^5$ shots one of
+the 498 does. Much of the gap to the best reservoir on NARMA-10 is therefore due to the noise-free readout of the classical network.
+
 \subsection{Channel dependence: no answer from this pilot}\label{sec:h1b}
 
 The planned H1b model reports a large interaction between the type of noise and QMI ($+0.33$, standard error 0.06). An
@@ -572,7 +578,8 @@ performance and a different size.
 this design and strong noise. The memory result was not tested again.
 \item Equal coherence loss is one fair way to match the two types of noise. Another way could change the size of the effect.
 \item The classical network was tuned for each task and had no measurement noise. The quantum reservoirs came from a fixed grid
-and did have it. This favours the classical side.
+and did have it. This favours the classical side: with equal noise the best reservoir comes close to it
+(Sec.~\ref{sec:gap}).
 \item Within each run all reservoirs share five input sequences, so the intervals do not include uncertainty from the inputs.
 \item Dephasing fails the memory check more often, so complete pairs are a selected group. The result
 survives when failures are kept (Table~\ref{tab:checks}).
@@ -589,13 +596,14 @@ advance.
 
 In these small simulated reservoirs the type of noise mattered. Dephasing did less harm than amplitude damping when the noise
 was strong, and this was confirmed on new reservoirs. Reservoirs with damping also kept less memory. Quantum mutual information gave no useful extra
-information about performance, and a tuned classical network was better on every task.
+information about performance, and a tuned classical network was better on every task, though only narrowly better than the best reservoir on NARMA-10
+when it had the same measurement noise.
 
 \section*{Data and code availability}
 
 All code, data tables and figures are available at \url{https://github.com/sughraazim2008/QMI_diagnostics}. The
-numbers in this paper come from the scripts \texttt{analyze.py}, \texttt{noise\_comparison.py}, \texttt{audit\_pilot2.py}
-and \texttt{make\_pilot\_figures.py}.
+numbers in this paper come from the scripts \texttt{analyze.py}, \texttt{noise\_comparison.py}, \texttt{audit\_pilot2.py},
+\texttt{check\_noisy\_esn.py} and \texttt{make\_pilot\_figures.py}.
 
 \appendix
 

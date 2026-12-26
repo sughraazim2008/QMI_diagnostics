@@ -24,7 +24,8 @@ configurations at N = 7) have **not** been run.
 **Pilot paper:** [PDF](paper/pilot_paper.pdf) and [LaTeX source](paper/latex/main.tex); shorter version:
 [paper/pilot_study.md](paper/pilot_study.md). In matched four-qubit pairs, dephasing did less
 harm than amplitude damping at strong noise, and this was confirmed on 288 new reservoirs; quantum mutual information did not improve predictions of
-performance; and no reservoir beat the tuned classical network.
+performance; and no reservoir beat the tuned classical network, although the best one
+comes close on NARMA-10 when both have the same measurement noise (`scripts/check_noisy_esn.py`).
 
 ## Status of the results
 

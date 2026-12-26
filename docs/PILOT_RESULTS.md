@@ -346,3 +346,5 @@ two days on a 32-core workstation or cluster node. The sweeps are resumable. Amp
 damping accounts for about three-quarters of the cost; the laptop must stay awake and plugged
 in, and sweeps should be run one at a time. The original N = 8 transfer sweep was estimated
 at about 4,900 CPU-hours, which is why v2 holds out N = 7 instead.
+
+**Classical network with the same measurement noise (exploratory).** With the same measurement noise as the reservoirs, and tuned again in the same way, the classical network's NARMA-10 error rises from 0.226 to 0.362. The best reservoir (0.367) then comes close, but still none of the 498 wins (one does with 10⁵ shots). This check was added later. In the repeat run (`confirm`) the errors are 0.374 and 0.487, and none of 245 wins. Tables: `results/pilot2/esn_same_noise.csv`, `results/confirm/esn_same_noise.csv`.
