@@ -26,9 +26,9 @@ configurations at N = 7) have **not** been run.
 harm than amplitude damping at strong noise; quantum mutual information did not improve predictions of
 performance; and no reservoir beat the tuned classical network.
 
-## Use of AI
+## Status of the results
 
-The use of AI assistance in this project is described in the accompanying paper. The results are pilot results and have not been
+The results are pilot results and have not been
 peer reviewed.
 
 ## Install

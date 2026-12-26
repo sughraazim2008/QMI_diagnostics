@@ -6,5 +6,3 @@
 
 To build it, upload this folder to Overleaf and press Recompile, or run `latexmk -pdf main.tex`.
 GitHub also builds the PDF after each change (Actions tab, workflow "paper").
-
-Before submission: write the statement on the use of AI in `main.tex` (search for `TO DO`).
