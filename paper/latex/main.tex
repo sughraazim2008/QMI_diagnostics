@@ -1,6 +1,6 @@
 % Which noise hurts a small quantum reservoir more?
 % Build: latexmk -pdf main.tex   (or upload this folder to Overleaf and press Recompile)
-\documentclass[aps,pra,twocolumn,superscriptaddress,longbibliography,nofootinbib]{revtex4-2}
+\documentclass[aps,pra,twocolumn,superscriptaddress,longbibliography,nofootinbib,floatfix]{revtex4-2}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -68,7 +68,7 @@ useful~\cite{song2026,petropoulos2026}. The second is which property of the quan
 how well a reservoir will compute. Entanglement, coherence and other correlations have all been linked to
 performance~\cite{gotting2023,kora2024,askari2025,palacios2024}. The third is whether small quantum reservoirs beat
 classical ones at all. Claims of an advantage~\cite{kalfus2022,dudas2023,xia2023} depend on how carefully the classical
-model was tuned, and two such advantages disappeared once the classical model received the same
+model was tuned, and two commonly cited advantages disappeared once the classical model received the same
 care~\cite{pandey2026}.
 
 This paper reports a pilot study of all three questions for four-qubit reservoirs. It was designed around the second
@@ -84,8 +84,7 @@ finite measurement statistics in every quantum result.
 
 Section~\ref{sec:background} reviews related work, Sec.~\ref{sec:questions} states the questions, and
 Sec.~\ref{sec:methods} describes the methods. Results are in Sec.~\ref{sec:results} and are discussed in
-Sec.~\ref{sec:discussion}. The appendices give the validation checks, the earlier version of the pilot, and further
-statistical results.
+Sec.~\ref{sec:discussion}. The appendices give the validation checks and the earlier version of the pilot.
 
 %======================================================================
 \section{Background}\label{sec:background}
@@ -391,7 +390,7 @@ median linear memory capacity is about 7.8 for both types at $\gamma=0.001$, but
 1.0 with amplitude damping (Table~\ref{tab:gamma}). Pairs with a larger difference in memory also have a larger difference
 in error (rank correlation $-0.73$). This is a correlation and does not prove the cause.
 
-\textbf{Quantum correlations.} The better-performing reservoirs are not the more quantum ones. At $\gamma=1$ the
+\textbf{Quantum correlations.} At strong noise, the better-performing reservoirs are not the more quantum ones. At $\gamma=1$ the
 median negativity is 0.000 with dephasing and 0.099 with amplitude damping, and the median coherence is 0.005 and 0.045
 (Fig.~\ref{fig:diag}). Amplitude damping therefore leaves more entanglement and more coherence, but gives larger errors.
 
@@ -403,23 +402,23 @@ against 70.
 \subsection{QMI does not improve predictions}\label{sec:h1a}
 
 \begin{table}
-\caption{Gain in $\Rcv$ from adding QMI, for the main test and for variations of it. Intervals are 96.7\%. Rows with
+\caption{Gain in $\Rcv$ from adding QMI, for the main test and for variations of it. Intervals are 96.7\%. Results: R, redundant; I, inconclusive. Rows with
 ``pairwise'', ``log-negativity'' and ``purity'' change the measure of QMI, the measure of entanglement and the controls.}
 \label{tab:h1a}
 \begin{ruledtabular}
-\begin{tabular}{lccl}
-Test & $\Rcv$ without & Gain (interval) & Decision\\
+\begin{tabular}{lccc}
+Test & $\Rcv$ without & Gain (interval) & Result\\
 \colrule
-Main test & 0.598 & $-0.003$ ($-0.011$, 0.009) & redundant\\
-Pairwise QMI & 0.598 & $-0.004$ ($-0.019$, 0.005) & redundant\\
-Log-negativity & 0.597 & $-0.003$ ($-0.011$, 0.008) & redundant\\
-Purity added & 0.615 & $-0.004$ ($-0.014$, 0.010) & redundant\\
-$10^5$ shots & 0.585 & $-0.001$ ($-0.010$, 0.016) & redundant\\
-$10^4$ shots & 0.571 & $+0.006$ ($-0.010$, 0.029) & inconclusive\\
-Boosted trees & 0.739 & $+0.006$ ($-0.023$, 0.029) & inconclusive\\
-Damping only & 0.664 & $-0.004$ ($-0.014$, 0.005) & redundant\\
-Dephasing only & 0.556 & $-0.005$ ($-0.036$, 0.011) & inconclusive\\
-Ergodic only & 0.641 & $-0.004$ ($-0.029$, 0.007) & inconclusive\\
+Main test & 0.598 & $-0.003$ ($-0.011$, 0.009) & R\\
+Pairwise QMI & 0.598 & $-0.004$ ($-0.019$, 0.005) & R\\
+Log-negativity & 0.597 & $-0.003$ ($-0.011$, 0.008) & R\\
+Purity added & 0.615 & $-0.004$ ($-0.014$, 0.010) & R\\
+$10^5$ shots & 0.585 & $-0.001$ ($-0.010$, 0.016) & R\\
+$10^4$ shots & 0.571 & $+0.006$ ($-0.010$, 0.029) & I\\
+Boosted trees & 0.739 & $+0.006$ ($-0.023$, 0.029) & I\\
+Damping only & 0.664 & $-0.004$ ($-0.014$, 0.005) & R\\
+Dephasing only & 0.556 & $-0.005$ ($-0.036$, 0.011) & I\\
+Ergodic only & 0.641 & $-0.004$ ($-0.029$, 0.007) & I\\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -458,8 +457,8 @@ Mackey--Glass & 0.043 & 0.207 & 0.002 & 0.010 & 0.139\\
 \end{table}
 
 None of the 498 reservoirs beats the tuned network on any of the four tasks (Fig.~\ref{fig:tasks} and
-Table~\ref{tab:tasks}). For NARMA-10 the 95\% interval for the share that win is 0\% to 0.8\%. This is still true when the
-78 excluded reservoirs are kept. On NARMA-10, 5.2\% of the quantum reservoirs beat the regression formula, which uses no
+Table~\ref{tab:tasks}). This is still true when the 78 excluded
+reservoirs are kept. For NARMA-10 the 95\% interval for the share that win is 0\% to 0.8\%. On NARMA-10, 5.2\% of the quantum reservoirs beat the regression formula, which uses no
 reservoir at all.
 
 \subsection{Channel dependence: no answer from this pilot}\label{sec:h1b}
@@ -477,19 +476,20 @@ pilot neither shows nor rules out channel dependence.
 \subsection{Transfer between settings}\label{sec:h1c}
 
 \begin{table}
-\caption{Transfer of a model fitted in one setting to another. ``Settings only'' is the ratio for a model without
+\caption{Transfer of a model fitted in one setting to another. The last three rows are transfers from NARMA-10 to another
+task. ``Settings only'' is the ratio for a model without
 negativity, coherence or QMI.}
 \label{tab:h1c}
 \begin{ruledtabular}
 \begin{tabular}{lccc}
-Transfer & Ratio (98.3\% interval) & Settings & Passes\\
- & & only & \\
+Transfer & Ratio & Settings & Passes\\
+ & (98.3\% interval) & only & \\
 \colrule
 Dephasing $\to$ damping & 0.79 (0.32--2.24) & 0.61 & no\\
 Damping $\to$ dephasing & 0.42 (0.13--1.00) & 0.40 & no\\
-NARMA-10 $\to$ NARMA-5 & 0.81 (0.52--1.18) & 0.76 & no\\
-NARMA-10 $\to$ NARMA-20 & 0.95 (0.73--1.27) & 0.92 & yes\\
-NARMA-10 $\to$ Mackey--Glass & 1.07 (0.83--1.42) & 0.97 & yes\\
+To NARMA-5 & 0.81 (0.52--1.18) & 0.76 & no\\
+To NARMA-20 & 0.95 (0.73--1.27) & 0.92 & yes\\
+To Mackey--Glass & 1.07 (0.83--1.42) & 0.97 & yes\\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
